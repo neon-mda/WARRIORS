@@ -1,0 +1,123 @@
+import React from 'react';
+
+const U16RadarChart = () => {
+  const categories = [
+    { name: 'Technical Basics', firstYear: 90, secondYear: 70 },
+    { name: 'Tactical Awareness', firstYear: 60, secondYear: 90 },
+    { name: 'Leadership & Peer Support', firstYear: 40, secondYear: 100 },
+    { name: 'Physical Robustness', firstYear: 100, secondYear: 80 },
+    { name: 'Senior Transition', firstYear: 20, secondYear: 100 },
+    { name: 'Set-Piece Mastery', firstYear: 70, secondYear: 95 }
+  ];
+
+  const size = 400;
+  const center = size / 2;
+  const radius = size * 0.35;
+  const angleStep = (Math.PI * 2) / categories.length;
+
+  const getCoordinates = (index, value) => {
+    const angle = index * angleStep - Math.PI / 2;
+    const r = (value / 100) * radius;
+    return {
+      x: center + r * Math.cos(angle),
+      y: center + r * Math.sin(angle)
+    };
+  };
+
+  const generatePath = (type) => {
+    return categories.map((cat, i) => {
+      const { x, y } = getCoordinates(i, cat[type]);
+      return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+    }).join(' ') + ' Z';
+  };
+
+  return (
+    <div className="flex flex-col items-center justify-center p-8 bg-slate-50 rounded-xl shadow-lg w-full max-w-2xl mx-auto border border-slate-200">
+      <h2 className="text-2xl font-bold text-slate-800 mb-2">Developmental Focus Priority</h2>
+      <p className="text-slate-500 mb-6 text-sm">Comparison of training emphasis between year groups</p>
+      
+      <svg width={size} height={size} className="overflow-visible">
+        {/* Background Grids */}
+        {[20, 40, 60, 80, 100].map((level) => (
+          <path
+            key={level}
+            d={categories.map((_, i) => {
+              const { x, y } = getCoordinates(i, level);
+              return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+            }).join(' ') + ' Z'}
+            fill="none"
+            stroke="#e2e8f0"
+            strokeDasharray="4"
+          />
+        ))}
+
+        {/* Axis Lines */}
+        {categories.map((cat, i) => {
+          const { x, y } = getCoordinates(i, 100);
+          const labelPos = getCoordinates(i, 115);
+          return (
+            <g key={i}>
+              <line x1={center} y1={center} x2={x} y2={y} stroke="#cbd5e1" />
+              <text
+                x={labelPos.x}
+                y={labelPos.y}
+                textAnchor="middle"
+                className="text-[10px] font-semibold fill-slate-600"
+              >
+                {cat.name}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* 1st YR U16 Area */}
+        <path
+          d={generatePath('firstYear')}
+          fill="rgba(59, 130, 246, 0.2)"
+          stroke="#3b82f6"
+          strokeWidth="3"
+          className="transition-all duration-500"
+        />
+
+        {/* 2nd YR U16 Area */}
+        <path
+          d={generatePath('secondYear')}
+          fill="rgba(239, 68, 68, 0.2)"
+          stroke="#ef4444"
+          strokeWidth="3"
+          strokeDasharray="5 2"
+          className="transition-all duration-500"
+        />
+
+        {/* Data Points */}
+        {categories.map((cat, i) => {
+          const p1 = getCoordinates(i, cat.firstYear);
+          const p2 = getCoordinates(i, cat.secondYear);
+          return (
+            <g key={i}>
+              <circle cx={p1.x} cy={p1.y} r="4" fill="#3b82f6" />
+              <circle cx={p2.x} cy={p2.y} r="4" fill="#ef4444" />
+            </g>
+          );
+        })}
+      </svg>
+
+      <div className="flex gap-8 mt-8">
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
+          <span className="text-sm font-medium text-slate-700">1st YR U16</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 bg-red-500 rounded-full border-2 border-dashed border-red-800"></div>
+          <span className="text-sm font-medium text-slate-700">2nd YR U16</span>
+        </div>
+      </div>
+      
+      <div className="mt-6 p-4 bg-white rounded-lg border border-slate-200 text-xs text-slate-600 italic">
+        *Note: 1st YR U16s focus on "Learning the System," while 2nd YR U16s focus on "Driving the System."
+      </div>
+    </div>
+  );
+};
+
+export default U16RadarChart;
